@@ -367,10 +367,14 @@ footer { position: relative; z-index: 1; border-top: 1px solid rgba(255,255,255,
 
     <!-- 2. Create account -->
     <article class="tut-card" data-cat="getting-started" data-keywords="account signup register create email password google free trial">
-      <div class="tut-video">
-        <div class="play-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></div>
-        <span class="tut-duration">~2 min</span>
-        <span class="video-soon">Video soon</span>
+      <div class="tut-video tut-video-ready">
+        <video controls preload="metadata" playsinline aria-label="Creating your free KinSentry account video tutorial">
+          <source src="videos/creating-account.mp4" type="video/mp4">
+          Your browser does not support embedded videos. Use the written steps below.
+        </video>
+        <button class="video-play-overlay" type="button" aria-label="Play Creating your free KinSentry account video">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
       </div>
       <div class="tut-body">
         <div class="tut-cat">Getting Started</div>
@@ -683,14 +687,15 @@ document.querySelectorAll('.tut-video').forEach(v => {
   });
 });
 
-// ── Center play overlay for the installation video ──
-const installVideo = document.querySelector('.tut-video-ready video');
-const installPlayOverlay = document.querySelector('.video-play-overlay');
-if (installVideo && installPlayOverlay) {
-  installPlayOverlay.addEventListener('click', () => installVideo.play());
-  installVideo.addEventListener('play', () => { installPlayOverlay.hidden = true; });
-  installVideo.addEventListener('pause', () => { installPlayOverlay.hidden = false; });
-}
+// ── Center play overlays for ready tutorial videos ──
+document.querySelectorAll('.tut-video-ready').forEach(container => {
+  const video = container.querySelector('video');
+  const overlay = container.querySelector('.video-play-overlay');
+  if (!video || !overlay) return;
+  overlay.addEventListener('click', () => video.play());
+  video.addEventListener('play', () => { overlay.hidden = true; });
+  video.addEventListener('pause', () => { overlay.hidden = false; });
+});
 
 // ── Filter + search ──
 const cards = Array.from(document.querySelectorAll('.tut-card'));
