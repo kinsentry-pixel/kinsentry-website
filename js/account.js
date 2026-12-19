@@ -61,6 +61,14 @@
     // Sending the authenticated account tier here lets the extension refresh
     // its local feature gates from this already-authenticated page.
     try {
+      if (CURRENT_USER?.email) {
+        window.postMessage({
+          type: 'KINSENTRY_EXTENSION_ACCOUNT_SYNC',
+          email: CURRENT_USER.email,
+          name: CURRENT_USER.name || '',
+          tier: CURRENT_USER.tier || 'free'
+        }, window.location.origin);
+      }
       if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage && CURRENT_USER?.email) {
         chrome.runtime.sendMessage(EXT_ID, {
           type: 'KINSENTRY_USER_SIGNED_IN',
