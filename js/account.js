@@ -654,7 +654,12 @@
     });
   }
   function openExtensionDashboard() {
-    const url = `chrome-extension://${EXT_ID}/dashboard/dashboard.html`;
+    const tier = CURRENT_USER?.tier;
+    const url = `chrome-extension://${EXT_ID}/dashboard/dashboard.html` +
+      (['free', 'free_trial', 'guardian'].includes(tier)
+        ? `?ks_tier=${encodeURIComponent(tier)}${tier === 'free_trial' && CURRENT_USER.trialExpiry
+          ? `&ks_trial_expiry=${encodeURIComponent(new Date(CURRENT_USER.trialExpiry).getTime())}` : ''}`
+        : '');
     window.open(url, '_blank');
   }
 
