@@ -55,6 +55,22 @@
     const data = await res.json();
     CURRENT_USER = data.user;
 
+    // Keep an installed extension's cached plan aligned with the account page.
+    // Website sign-in activates the extension through external messaging, but
+    // that flow has no Bearer session token for the extension's heartbeat.
+    // Sending the authenticated account tier here lets the extension refresh
+    // its local feature gates from this already-authenticated page.
+    try {
+      if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage && CURRENT_USER?.email) {
+        chrome.runtime.sendMessage(EXT_ID, {
+          type: 'KINSENTRY_USER_SIGNED_IN',
+          email: CURRENT_USER.email,
+          name: CURRENT_USER.name || '',
+          tier: CURRENT_USER.tier || 'free'
+        }, () => { if (chrome.runtime.lastError) {} });
+      }
+    } catch (_) {}
+
     // Reveal the page
     loadingEl.style.display = 'none';
     viewEl.style.display    = 'block';
