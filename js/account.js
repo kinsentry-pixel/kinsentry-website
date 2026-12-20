@@ -660,7 +660,53 @@
         ? `?ks_tier=${encodeURIComponent(tier)}${tier === 'free_trial' && CURRENT_USER.trialExpiry
           ? `&ks_trial_expiry=${encodeURIComponent(new Date(CURRENT_USER.trialExpiry).getTime())}` : ''}`
         : '');
-    window.open(url, '_blank');
+
+    // Open a blank tab synchronously so Chrome treats it as a direct user
+    // action, then sync the authenticated account through the extension's
+    // existing website message handler before loading the dashboard. The URL
+    // tier remains as a fallback for older extensions.
+    const dashboardTab = window.open('about:blank', '_blank');
+    const navigateToDashboard = () => {
+      if (dashboardTab && !dashboardTab.closed) {
+        dashboardTab.location.replace(url);
+      } else {
+        window.open(url, '_blank');
+      }
+    };
+
+    const canSyncAccount = ['free', 'free_trial', 'guardian'].includes(tier) &&
+      CURRENT_USER?.email && typeof chrome !== 'undefined' &&
+      chrome.runtime && typeof chrome.runtime.sendMessage === 'function';
+    if (!canSyncAccount) {
+      navigateToDashboard();
+      return;
+    }
+
+    let navigated = false;
+    const finish = () => {
+      if (navigated) return;
+      navigated = true;
+      clearTimeout(fallbackTimer);
+      navigateToDashboard();
+    };
+    const fallbackTimer = setTimeout(finish, 1500);
+
+    try {
+      chrome.runtime.sendMessage(EXT_ID, {
+        type: 'KINSENTRY_ACCOUNT_TIER_SYNC',
+        email: CURRENT_USER.email,
+        name: CURRENT_USER.name || '',
+        tier,
+        trialExpiry: CURRENT_USER.trialExpiry || null
+      }, () => {
+        // Read lastError to consume Chrome's callback error when the extension
+        // was removed or has not updated; the URL handoff remains available.
+        void chrome.runtime.lastError;
+        finish();
+      });
+    } catch (_) {
+      finish();
+    }
   }
 
   // ── Extension detection + banner ─────────────────────────────────────────
