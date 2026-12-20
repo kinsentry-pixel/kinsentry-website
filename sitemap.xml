@@ -14,7 +14,7 @@
   </url>
   <url>
     <loc>https://kinsentry.com/blog</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -141,6 +141,11 @@
   <url>
     <loc>https://kinsentry.com/holiday-charity-shopping-scams</loc>
     <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>  <url>
+    <loc>https://kinsentry.com/qr-code-bank-text-scams</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url></urlset>
