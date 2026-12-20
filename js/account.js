@@ -55,30 +55,6 @@
     const data = await res.json();
     CURRENT_USER = data.user;
 
-    // Keep an installed extension's cached plan aligned with the account page.
-    // Website sign-in activates the extension through external messaging, but
-    // that flow has no Bearer session token for the extension's heartbeat.
-    // Sending the authenticated account tier here lets the extension refresh
-    // its local feature gates from this already-authenticated page.
-    try {
-      if (CURRENT_USER?.email) {
-        window.postMessage({
-          type: 'KINSENTRY_EXTENSION_ACCOUNT_SYNC',
-          email: CURRENT_USER.email,
-          name: CURRENT_USER.name || '',
-          tier: CURRENT_USER.tier || 'free'
-        }, window.location.origin);
-      }
-      if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage && CURRENT_USER?.email) {
-        chrome.runtime.sendMessage(EXT_ID, {
-          type: 'KINSENTRY_USER_SIGNED_IN',
-          email: CURRENT_USER.email,
-          name: CURRENT_USER.name || '',
-          tier: CURRENT_USER.tier || 'free'
-        }, () => { if (chrome.runtime.lastError) {} });
-      }
-    } catch (_) {}
-
     // Reveal the page
     loadingEl.style.display = 'none';
     viewEl.style.display    = 'block';
@@ -653,20 +629,19 @@
       location.replace('/signup?mode=login');
     });
   }
-  function openExtensionDashboard() {
+  async function openExtensionDashboard() {
     const tier = CURRENT_USER?.tier;
-    const url = `chrome-extension://${EXT_ID}/dashboard/dashboard.html` +
+    const dashboardUrl = `chrome-extension://${EXT_ID}/dashboard/dashboard.html`;
+    const fallbackUrl = dashboardUrl +
       (['free', 'free_trial', 'guardian'].includes(tier)
         ? `?ks_tier=${encodeURIComponent(tier)}${tier === 'free_trial' && CURRENT_USER.trialExpiry
           ? `&ks_trial_expiry=${encodeURIComponent(new Date(CURRENT_USER.trialExpiry).getTime())}` : ''}`
         : '');
 
-    // Open a blank tab synchronously so Chrome treats it as a direct user
-    // action, then sync the authenticated account through the extension's
-    // existing website message handler before loading the dashboard. The URL
-    // tier remains as a fallback for older extensions.
+    // Open a blank tab synchronously so Chrome treats the navigation as a
+    // direct user action, then request a scoped account handoff from the API.
     const dashboardTab = window.open('about:blank', '_blank');
-    const navigateToDashboard = () => {
+    const navigate = (url) => {
       if (dashboardTab && !dashboardTab.closed) {
         dashboardTab.location.replace(url);
       } else {
@@ -674,38 +649,22 @@
       }
     };
 
-    const canSyncAccount = ['free', 'free_trial', 'guardian'].includes(tier) &&
-      CURRENT_USER?.email && typeof chrome !== 'undefined' &&
-      chrome.runtime && typeof chrome.runtime.sendMessage === 'function';
-    if (!canSyncAccount) {
-      navigateToDashboard();
-      return;
-    }
-
-    let navigated = false;
-    const finish = () => {
-      if (navigated) return;
-      navigated = true;
-      clearTimeout(fallbackTimer);
-      navigateToDashboard();
-    };
-    const fallbackTimer = setTimeout(finish, 1500);
-
     try {
-      chrome.runtime.sendMessage(EXT_ID, {
-        type: 'KINSENTRY_ACCOUNT_TIER_SYNC',
-        email: CURRENT_USER.email,
-        name: CURRENT_USER.name || '',
-        tier,
-        trialExpiry: CURRENT_USER.trialExpiry || null
-      }, () => {
-        // Read lastError to consume Chrome's callback error when the extension
-        // was removed or has not updated; the URL handoff remains available.
-        void chrome.runtime.lastError;
-        finish();
+      const response = await fetch(`${API}/api/account/extension-handoff`, {
+        method: 'POST',
+        credentials: 'include'
       });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ticket) throw new Error(data.error || 'handoff_unavailable');
+      const legacyTier = ['free', 'free_trial', 'guardian'].includes(tier)
+        ? `&ks_tier=${encodeURIComponent(tier)}${tier === 'free_trial' && CURRENT_USER.trialExpiry
+          ? `&ks_trial_expiry=${encodeURIComponent(new Date(CURRENT_USER.trialExpiry).getTime())}` : ''}`
+        : '';
+      navigate(`${dashboardUrl}?ks_handoff=${encodeURIComponent(data.ticket)}${legacyTier}`);
     } catch (_) {
-      finish();
+      // Keep the existing tier handoff as a fallback if the API is unavailable
+      // or the account is using an older extension version.
+      navigate(fallbackUrl);
     }
   }
 
