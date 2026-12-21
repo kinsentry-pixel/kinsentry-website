@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KinSentry — Prevents scams before they cost you.</title>
+<link rel="canonical" href="https://kinsentry.com/">
+<meta name="description" content="KinSentry is an anti-scam browser extension with real-time protection against scam pages, phishing emails, and fraud calls — plus remote monitoring to keep parents and family safe online.">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="shortcut icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════════════════
+   KinSentry — Bold Security (dark) theme
+   ════════════════════════════════════════════════════════════ */
+:root {
+  --ink:        #FFFFFF;   /* headings */
+  --body:       #9FB2CE;   /* body text */
+  --muted:      #647691;   /* captions */
+  --teal:       #00E8C8;   /* primary accent */
+  --teal-2:     #15C8DE;
+  --blue:       #2E7BFF;   /* electric blue */
+  --blue-2:     #1E63E0;
+  --cta:        #00E8C8;   /* warm-equivalent accent (electric) */
+  --success:    #25E0A0;
+  --danger:     #FF5C5C;
+
+  --bg:         #0A0E16;   /* page */
+  --bg-soft:    #0E1422;
+  --surface:    #111A2B;
+  --surface-2:  #0F1626;
+  --border:     rgba(255,255,255,0.09);
+  --border-soft:rgba(255,255,255,0.06);
+  --border-accent: rgba(0,232,200,0.32);
+
+  --shadow-sm:  0 1px 2px rgba(0,0,0,0.4);
+  --shadow-md:  0 10px 30px rgba(0,0,0,0.45);
+  --shadow-lg:  0 26px 60px rgba(0,0,0,0.6);
+  --glow-teal:  0 0 0 1px rgba(0,232,200,0.35), 0 14px 40px rgba(0,232,200,0.18);
+  --shadow-cta: 0 10px 30px rgba(0,232,200,0.28);
+
+  --radius:     14px;
+  --radius-sm:  10px;
+  --nav-h:      72px;
+  --maxw:       1180px;
+  --mono:       'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 16px); }
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--body);
+  line-height: 1.65;
+  overflow-x: hidden;
+  padding-top: var(--nav-h);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 { color: var(--ink); line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+::selection { background: rgba(0,232,200,0.28); color: #fff; }
+
+/* ── Decorative background ─────────────────── */
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0,232,200,0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46,123,255,0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 72%);
+          mask-image: radial-gradient(circle at 50% 0%, #000 0%, transparent 72%);
+}
+.bg-orb {
+  position: fixed; border-radius: 50%; filter: blur(130px); opacity: 0.4; z-index: 0; pointer-events: none;
+  animation: orbFloat 22s ease-in-out infinite alternate;
+}
+.bg-orb.a { width: 580px; height: 580px; background: rgba(0,232,200,0.34);  top: -16%; left: -12%; }
+.bg-orb.b { width: 500px; height: 500px; background: rgba(46,123,255,0.34);  bottom: 4%; right: -10%; animation-delay: -7s; }
+.bg-orb.c { width: 360px; height: 360px; background: rgba(0,232,200,0.18);  top: 46%; left: 42%; animation-delay: -13s; }
+@keyframes orbFloat {
+  0%   { transform: translate(0,0) scale(1); }
+  50%  { transform: translate(40px,-30px) scale(1.1); }
+  100% { transform: translate(-20px,20px) scale(0.96); }
+}
+
+/* ── Layout helpers ────────────────────────── */
+.container { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+section { position: relative; z-index: 1; }
+
+.section-label {
+  display: inline-block; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--teal);
+  background: rgba(0,232,200,0.07); border: 1px solid var(--border-accent);
+  padding: 6px 14px; border-radius: 6px; margin-bottom: 20px;
+}
+.section-title { font-size: clamp(30px, 4.4vw, 48px); margin-bottom: 14px; }
+.section-subtitle { font-size: 17px; color: var(--body); max-width: 620px; line-height: 1.7; }
+.gradient-text {
+  background: linear-gradient(100deg, var(--teal) 0%, var(--teal-2) 45%, var(--blue) 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.teal { color: var(--teal); font-weight: 800; }
+
+/* ── Buttons ───────────────────────────────── */
+.btn-primary, .btn-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  font-family: inherit; font-size: 15.5px; font-weight: 700; cursor: pointer;
+  padding: 14px 28px; border-radius: var(--radius-sm); border: 1.5px solid transparent;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+  white-space: nowrap; line-height: 1;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--teal), var(--teal-2));
+  color: #051018; box-shadow: var(--shadow-cta);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(0,232,200,0.4); }
+.btn-primary.ext-installed {
+  background: linear-gradient(135deg, var(--blue), var(--blue-2)); color: #fff; box-shadow: 0 12px 30px rgba(46,123,255,0.34);
+}
+.btn-secondary {
+  background: rgba(255,255,255,0.03); color: var(--ink); border-color: var(--border);
+}
+.btn-secondary:hover { transform: translateY(-2px); border-color: var(--teal); box-shadow: var(--glow-teal); color: var(--teal); }
+
+/* ── Nav ───────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h); z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; background: rgba(10,14,22,0.78); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-soft);
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; }
+.shield-img { width: 30px; height: 30px; object-fit: contain; }
+.brand-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.kin-dark { color: var(--ink); }
+.sentry-gradient {
+  background: linear-gradient(100deg, var(--teal), var(--blue));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.nav-links { display: flex; align-items: center; gap: 22px; }
+.nav-links > a { font-size: 14.5px; font-weight: 600; color: var(--body); transition: color .18s ease; white-space: nowrap; }
+.nav-links > a:hover { color: var(--teal); }
+.nav-login { color: var(--ink) !important; font-weight: 600; }
+.nav-cta {
+  background: linear-gradient(135deg, var(--teal), var(--teal-2)); color: #051018 !important;
+  padding: 10px 20px; border-radius: var(--radius-sm); font-weight: 700 !important; box-shadow: var(--shadow-cta);
+  transition: transform .2s ease, box-shadow .2s ease; white-space: nowrap;
+}
+.nav-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(0,232,200,0.4); }
+.nav-cta.ext-installed { background: linear-gradient(135deg, var(--blue), var(--blue-2)); color: #fff !important; box-shadow: 0 10px 26px rgba(46,123,255,0.34); }
+.roadmap-link { color: var(--teal) !important; font-weight: 700 !important; }
+.why-link {
+  font-weight: 700 !important;
+  background: linear-gradient(90deg, var(--teal), var(--blue), var(--teal));
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent !important;
+  animation: navShimmer 3s linear infinite;
+}
+@keyframes navShimmer { to { background-position: 200% center; } }
+@media (prefers-reduced-motion: reduce) { .why-link { animation: none; } }
+
+.nav-hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 8px; }
+.nav-hamburger span { width: 24px; height: 2.5px; background: var(--ink); border-radius: 2px; transition: .25s ease; }
+.nav-hamburger.active span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+.nav-hamburger.active span:nth-child(2) { opacity: 0; }
+.nav-hamburger.active span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+.mobile-nav {
+  position: fixed; top: var(--nav-h); left: 0; right: 0; bottom: 0; z-index: 99;
+  background: rgba(10,14,22,0.98); backdrop-filter: blur(20px);
+  flex-direction: column; gap: 6px; padding: 28px 24px;
+  transform: translateX(100%); transition: transform .3s ease; display: flex;
+}
+.mobile-nav.open { transform: translateX(0); }
+.mobile-nav a { font-size: 18px; font-weight: 600; color: var(--ink); padding: 14px 8px; border-bottom: 1px solid var(--border-soft); }
+.mobile-nav a.nav-cta { color: #051018 !important; border: none; text-align: center; margin-top: 14px; padding: 16px; }
+
+/* ── Hero ──────────────────────────────────── */
+.hero {
+  text-align: center; padding: 76px 24px 84px; max-width: 940px; margin: 0 auto;
+  perspective: 1000px; transform-style: preserve-3d;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--teal); background: rgba(0,232,200,0.06); border: 1px solid var(--border-accent);
+  padding: 8px 16px; border-radius: 6px; margin-bottom: 28px;
+}
+.hero-badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--success); position: relative; }
+.hero-badge .dot::after { content:''; position:absolute; inset:-4px; border-radius:50%; background: var(--success); opacity:.4; animation: ping 1.8s ease-out infinite; }
+@keyframes ping { 0%{transform:scale(1);opacity:.4} 70%,100%{transform:scale(2.4);opacity:0} }
+.hero-logo { margin: 0 auto 24px; width: 96px; }
+.hero-logo-img { width: 100%; height: auto; }
+.hero h1 { font-size: clamp(40px, 7vw, 76px); line-height: 1.02; letter-spacing: -0.035em; text-transform: uppercase; margin-bottom: 18px; }
+.hero .tagline { font-family: var(--mono); font-size: 15px; font-weight: 600; letter-spacing: 0.04em; color: var(--teal); margin-bottom: 16px; }
+.hero p { font-size: 18px; color: var(--body); max-width: 640px; margin: 0 auto 34px; line-height: 1.75; }
+.hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+/* ── Carousel (scam stats) ─────────────────── */
+#the-problem { padding: 30px 0 50px; }
+.carousel-section { text-align: center; }
+.carousel-label { font-size: clamp(22px,3vw,32px); font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+.carousel-sublabel { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 10px 0 34px; }
+.carousel-track-wrapper {
+  overflow: hidden; position: relative; padding: 8px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.carousel-track { display: flex; gap: 22px; width: max-content; animation: scrollX 64s linear infinite; }
+.carousel-track-wrapper:hover .carousel-track { animation-play-state: paused; }
+@keyframes scrollX { to { transform: translateX(-50%); } }
+.stat-card {
+  flex: 0 0 300px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; text-align: left;
+  box-shadow: var(--shadow-sm); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.stat-card:hover { box-shadow: var(--glow-teal); border-color: var(--border-accent); }
+.stat-card-img { aspect-ratio: 680 / 300; overflow: hidden; background: var(--bg-soft); }
+.stat-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.stat-card-body { padding: 18px 20px 22px; }
+.stat-number { font-size: 30px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+.stat-title { font-size: 14.5px; font-weight: 600; color: var(--body); margin: 6px 0 10px; line-height: 1.45; }
+.stat-source { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+/* ── Generic section spacing ───────────────── */
+.saves-section, .features-section, .how-section, .pricing-section, .trust-section { padding: 96px 0; }
+.saves-header, .features-header, .how-header, .pricing-header { text-align: center; margin: 0 auto 56px; max-width: 700px; }
+.saves-header .section-subtitle, .features-header .section-subtitle,
+.how-header .section-subtitle, .pricing-header .section-subtitle { margin: 0 auto; }
+
+/* ── Saves / scenarios ─────────────────────── */
+.scenario {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 32px 30px; margin-bottom: 24px; box-shadow: var(--shadow-md);
+  transition: transform .25s ease, box-shadow .25s ease; transform-style: preserve-3d;
+}
+.scenario-badge {
+  display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 14px; border-radius: 6px; margin-bottom: 16px;
+}
+.scenario-1 .scenario-badge { color: var(--teal); background: rgba(0,232,200,0.08); border: 1px solid var(--border-accent); }
+.scenario-2 .scenario-badge { color: var(--blue); background: rgba(46,123,255,0.08); border: 1px solid rgba(46,123,255,0.3); }
+.scenario h3 { font-size: 22px; margin-bottom: 24px; }
+.flow { display: flex; align-items: flex-start; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.flow-step { flex: 1 1 120px; max-width: 150px; text-align: center; }
+.flow-icon {
+  width: 52px; height: 52px; border-radius: 12px; margin: 0 auto 10px;
+  display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);
+}
+.flow-icon svg { width: 24px; height: 24px; }
+.flow-icon.neutral { background: rgba(255,255,255,0.04); color: var(--muted); }
+.flow-icon.danger  { background: rgba(255,92,92,0.12); color: var(--danger); border-color: rgba(255,92,92,0.3); }
+.flow-icon.shield  { background: rgba(0,232,200,0.12); color: var(--teal); border-color: var(--border-accent); }
+.flow-icon.success { background: rgba(37,224,160,0.12); color: var(--success); border-color: rgba(37,224,160,0.3); }
+.flow-icon.family  { background: rgba(46,123,255,0.12); color: var(--blue); border-color: rgba(46,123,255,0.3); }
+.flow-step-label { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.flow-step-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+.flow-arrow { display: flex; align-items: center; padding-top: 16px; color: #2C3A52; }
+.flow-arrow svg { width: 26px; height: 18px; }
+.flow-arrow.blocked { color: #3A4A66; }
+
+.saves-summary { text-align: center; margin-top: 38px; max-width: 760px; margin-inline: auto; }
+.saves-equation { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.eq-block {
+  font-size: 16px; font-weight: 700; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 10px; padding: 14px 22px;
+}
+.eq-sign { font-size: 24px; font-weight: 800; color: var(--teal); }
+.eq-block.result {
+  background: linear-gradient(135deg, var(--teal), var(--blue)); color: #051018; border: none;
+  position: relative; overflow: visible; cursor: default; box-shadow: var(--shadow-cta);
+}
+.money-bag { margin-right: 4px; }
+.bills-container { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.bill { position: absolute; font-size: 22px; animation-name: billUp; animation-timing-function: ease-out; animation-fill-mode: forwards; }
+@keyframes billUp {
+  0%   { opacity: 0; transform: var(--tx) rotate(var(--rot)) translateY(0); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: var(--tx) rotate(var(--rot2)) translateY(-130px); }
+}
+.saves-summary p { font-size: 15.5px; color: var(--body); line-height: 1.75; }
+
+/* ── Features grid ─────────────────────────── */
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; perspective: 1200px; }
+.feature-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 30px 26px; box-shadow: var(--shadow-sm);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.feature-card:hover { box-shadow: var(--glow-teal); border-color: var(--border-accent); }
+.feature-icon {
+  width: 54px; height: 54px; border-radius: 12px; margin-bottom: 18px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, rgba(0,232,200,0.14), rgba(46,123,255,0.12));
+  border: 1px solid var(--border-accent); color: var(--teal);
+}
+.feature-icon svg { width: 26px; height: 26px; }
+.feature-card h3 { font-size: 18px; margin-bottom: 10px; line-height: 1.3; }
+.feature-card p { font-size: 14.5px; color: var(--body); line-height: 1.65; }
+
+/* ── How it works ──────────────────────────── */
+.how-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+.how-step {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 30px 26px; box-shadow: var(--shadow-sm); position: relative;
+}
+.step-num {
+  width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 18px; font-weight: 700; color: #051018; margin-bottom: 18px;
+  background: linear-gradient(135deg, var(--teal), var(--teal-2)); box-shadow: var(--shadow-cta);
+}
+.how-step h3 { font-size: 18px; margin-bottom: 9px; }
+.how-step p { font-size: 14.5px; color: var(--body); line-height: 1.65; }
+
+/* ── Pricing ───────────────────────────────── */
+.billing-toggle {
+  display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 5px; margin-top: 26px;
+}
+.toggle-btn {
+  font-family: inherit; font-size: 14.5px; font-weight: 700; color: var(--body); cursor: pointer;
+  background: transparent; border: none; padding: 10px 20px; border-radius: 8px; transition: .2s ease;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.toggle-btn.active { background: rgba(0,232,200,0.12); color: var(--teal); }
+.save-badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--success); background: rgba(37,224,160,0.14); padding: 3px 8px; border-radius: 5px; }
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; align-items: start; perspective: 1200px; }
+.pricing-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 34px 30px; box-shadow: var(--shadow-sm); position: relative;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.pricing-card:hover { border-color: var(--border-accent); }
+.pricing-card.featured {
+  border: 1.5px solid var(--teal); box-shadow: var(--glow-teal);
+  transform: translateZ(16px) scale(1.02); z-index: 2;
+}
+.pricing-popular {
+  position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--teal), var(--teal-2)); color: #051018; font-family: var(--mono);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 5px 16px; border-radius: 6px; box-shadow: var(--shadow-cta);
+}
+.plan-name { font-family: var(--mono); font-size: 14px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 0.08em; }
+.price { font-size: 46px; font-weight: 800; color: var(--ink); margin: 10px 0 4px; letter-spacing: -0.02em; }
+.price span { font-size: 16px; font-weight: 600; color: var(--muted); }
+.plan-desc { font-size: 13.5px; color: var(--muted); min-height: 20px; margin-bottom: 22px; }
+.pricing-card ul { list-style: none; margin-bottom: 26px; }
+.pricing-card li {
+  font-size: 14.5px; color: var(--body); padding: 9px 0 9px 30px; position: relative; line-height: 1.5;
+  border-bottom: 1px solid var(--border-soft);
+}
+.pricing-card li:last-child { border-bottom: none; }
+.pricing-card li::before {
+  content: ''; position: absolute; left: 2px; top: 12px; width: 18px; height: 18px;
+  background: rgba(0,232,200,0.14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2300E8C8' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / 12px no-repeat;
+  border-radius: 50%;
+}
+.soon-badge { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--blue); background: rgba(46,123,255,0.14); padding: 2px 7px; border-radius: 5px; margin-left: 4px; white-space: nowrap; }
+.plan-inherits { color: var(--teal); font-weight: 700; background: rgba(0,232,200,0.10); padding: 2px 8px; border-radius: 5px; }
+.plan-trial { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--teal); background: rgba(0,232,200,0.10); border: 1px solid rgba(0,232,200,0.25); border-radius: 7px; padding: 8px 10px; margin-bottom: 18px; text-align: center; }
+.pricing-btn {
+  display: block; text-align: center; font-size: 15px; font-weight: 700; padding: 14px; border-radius: var(--radius-sm);
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+}
+.pricing-btn.filled { background: linear-gradient(135deg, var(--teal), var(--teal-2)); color: #051018; box-shadow: var(--shadow-cta); }
+.pricing-btn.filled:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(0,232,200,0.4); }
+.pricing-btn.outline { background: rgba(255,255,255,0.03); color: var(--ink); border: 1.5px solid var(--border); }
+.pricing-btn.outline:hover { border-color: var(--teal); color: var(--teal); transform: translateY(-2px); }
+.free-now-banner { display: inline-flex; align-items: center; gap: 9px; margin: 8px auto 0; padding: 11px 20px; border-radius: 10px; background: rgba(0,232,200,0.10); border: 1px solid rgba(0,232,200,0.28); color: var(--teal); font-weight: 700; font-size: 14px; }
+/* Dim ONLY the amount on preview plans, not features or CTA */
+.pricing-card.preview .price { color: var(--muted); }
+.price .price-soon { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--blue); background: rgba(46,123,255,0.12); border: 1px solid rgba(46,123,255,0.28); border-radius: 6px; padding: 3px 9px; vertical-align: middle; margin-right: 9px; }
+.pricing-btn.soon { background: rgba(255,255,255,0.03); color: var(--muted); border: 1.5px solid var(--border); cursor: default; pointer-events: none; }
+
+/* ── Trust / testimonials ──────────────────── */
+.trust-section { text-align: center; }
+.trust-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin-top: 48px; text-align: left; perspective: 1200px; }
+.trust-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 32px 30px; box-shadow: var(--shadow-sm); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.trust-card:hover { box-shadow: var(--glow-teal); border-color: var(--border-accent); }
+.trust-card .quote { font-size: 16px; color: var(--ink); line-height: 1.7; margin-bottom: 18px; font-weight: 500; }
+.trust-card .author { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--teal); }
+
+/* ── CTA banner ────────────────────────────── */
+.cta-section { text-align: center; padding: 96px 24px; }
+.cta-section .container {
+  background: linear-gradient(135deg, #0C1424, #0A1322 55%, #0B1A30);
+  border: 1px solid var(--border-accent); border-radius: 22px; padding: 72px 32px; box-shadow: var(--shadow-lg); overflow: hidden; position: relative;
+}
+.cta-section .container::before {
+  content:''; position:absolute; width:380px; height:380px; border-radius:50%;
+  background: radial-gradient(circle, rgba(0,232,200,0.3), transparent 70%); top:-140px; right:-100px;
+}
+.cta-section .container::after {
+  content:''; position:absolute; width:320px; height:320px; border-radius:50%;
+  background: radial-gradient(circle, rgba(46,123,255,0.26), transparent 70%); bottom:-140px; left:-90px;
+}
+.cta-section .section-title { color: #fff; }
+
+/* ── Coming soon ───────────────────────────── */
+#coming-soon { padding: 100px 24px; }
+.coming-soon-wrap { max-width: var(--maxw); margin: 0 auto; }
+.cs-header { text-align: center; margin-bottom: 52px; }
+.cs-badge {
+  display: inline-flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 12px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--blue); background: rgba(46,123,255,0.08); border: 1px solid rgba(46,123,255,0.3);
+  padding: 7px 16px; border-radius: 6px; margin-bottom: 18px;
+}
+.cs-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); position: relative; }
+.cs-dot::after { content:''; position:absolute; inset:-4px; border-radius:50%; background: var(--blue); opacity:.4; animation: ping 1.8s ease-out infinite; }
+.cs-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: stretch; }
+.cs-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 34px 30px; box-shadow: var(--shadow-md); position: relative; overflow: hidden;
+}
+.cs-card-glow { position: absolute; top: -60px; right: -60px; width: 200px; height: 200px; border-radius: 50%; filter: blur(60px); opacity: 0.45; pointer-events: none; }
+.cs-glow-mobile { background: rgba(0,232,200,0.5); }
+.cs-glow-desktop { background: rgba(46,123,255,0.5); }
+.cs-platform-icon {
+  width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, rgba(0,232,200,0.14), rgba(46,123,255,0.12)); border: 1px solid var(--border-accent); color: var(--teal); margin-bottom: 18px;
+}
+.cs-pi-desktop { color: var(--blue); border-color: rgba(46,123,255,0.3); }
+.cs-platform-label { font-family: var(--mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.cs-card-title { font-size: 22px; margin: 4px 0 10px; }
+.cs-card-desc { font-size: 14.5px; color: var(--body); line-height: 1.6; margin-bottom: 22px; }
+.cs-features-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+.cs-feature-item { display: flex; gap: 14px; align-items: flex-start; }
+.cs-feature-icon { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
+.cs-fi-phone, .cs-fi-app, .cs-fi-shield { background: rgba(0,232,200,0.12); color: var(--teal); border-color: var(--border-accent); }
+.cs-fi-alert { background: rgba(46,123,255,0.12); color: var(--blue); border-color: rgba(46,123,255,0.3); }
+.cs-feature-name { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.cs-feature-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.cs-store-badges, .cs-os-badges { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+.cs-store-badge, .cs-os-badge {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink);
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border); padding: 9px 14px; border-radius: 10px;
+}
+.cs-store-badge svg, .cs-os-badge svg { color: var(--ink); }
+.cs-divider { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.cs-divider-line { width: 1.5px; flex: 1; background: linear-gradient(var(--border-accent), transparent); min-height: 40px; }
+.cs-divider-badge {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border-accent);
+  display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: var(--teal); box-shadow: var(--shadow-sm);
+}
+.cs-notify { text-align: center; margin-top: 48px; max-width: 560px; margin-inline: auto; }
+.cs-notify-label { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 16px; }
+.cs-notify-form { display: flex; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 7px; position: relative; }
+.cs-notify-input { flex: 1; border: none; background: transparent; font-family: inherit; font-size: 15px; color: var(--ink); padding: 10px 14px; outline: none; }
+.cs-notify-input::placeholder { color: var(--muted); }
+.cs-notify-btn {
+  display: inline-flex; align-items: center; gap: 8px; font-family: inherit; font-size: 15px; font-weight: 700;
+  color: #051018; background: linear-gradient(135deg, var(--teal), var(--teal-2)); border: none; cursor: pointer;
+  padding: 12px 24px; border-radius: var(--radius-sm); box-shadow: var(--shadow-cta); transition: transform .2s ease, box-shadow .2s ease;
+}
+.cs-notify-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(0,232,200,0.4); }
+.cs-notify-btn:disabled { opacity: .8; cursor: default; }
+.cs-notify-sub { font-size: 13px; color: var(--muted); margin-top: 12px; }
+
+/* ── Footer ────────────────────────────────── */
+footer { background: #070B12; color: var(--body); padding: 64px 24px 30px; position: relative; z-index: 1; border-top: 1px solid var(--border-soft); }
+.footer-top { max-width: var(--maxw); margin: 0 auto; display: grid; grid-template-columns: 1.4fr 2fr; gap: 48px; padding-bottom: 40px; border-bottom: 1px solid var(--border-soft); }
+.footer-brand p { font-size: 14px; color: var(--muted); margin-top: 12px; line-height: 1.7; max-width: 320px; }
+.footer-social { display: flex; gap: 12px; margin-top: 20px; }
+.footer-social a { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--border-soft); color: var(--muted); transition: color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease; }
+.footer-social a:hover { color: var(--teal); border-color: var(--teal); background: rgba(0,232,200,0.08); transform: translateY(-2px); }
+.footer-social svg { width: 18px; height: 18px; fill: currentColor; }
+.footer-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.footer-links h4 { color: #fff; font-family: var(--mono); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+.footer-links a { display: block; font-size: 14px; color: var(--muted); padding: 5px 0; transition: color .18s ease; }
+.footer-links a:hover { color: var(--teal); }
+.footer-bottom { max-width: var(--maxw); margin: 0 auto; padding-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--muted); }
+.footer-bottom .brand-name { font-size: 13px; }
+
+/* ── Scroll reveal ─────────────────────────── */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── Focus states ──────────────────────────── */
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 3px solid rgba(0,232,200,0.6); outline-offset: 2px; border-radius: 6px;
+}
+
+/* ── Responsive ────────────────────────────── */
+@media (max-width: 1024px) {
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+}
+@media (max-width: 900px) {
+  .footer-top { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (max-width: 720px) {
+  .cs-grid { grid-template-columns: 1fr; }
+  .cs-divider { flex-direction: row; }
+  .cs-divider-line { height: 1.5px; width: auto; min-height: 0; }
+  .flow { gap: 0; }
+  .flow-arrow { display: none; }
+  .flow-step { flex: 1 1 40%; max-width: none; margin-bottom: 16px; }
+  .cta-section .container { padding: 52px 24px; }
+  .footer-links { grid-template-columns: 1fr 1fr; }
+  .cs-notify-form { flex-direction: column; }
+  .cs-notify-btn { justify-content: center; }
+}
+
+/* ── Reduced motion ────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .carousel-track { animation: none; }
+  .bg-orb { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orb a"></div>
+<div class="bg-orb b"></div>
+<div class="bg-orb c"></div>
+
+<!-- ── NAV ─────────────────────────── -->
+<nav>
+  <a href="#" class="nav-logo" aria-label="KinSentry home">
+    <img src="images/logo-nav.png" alt="" class="shield-img">
+    <span class="brand-name"><span class="kin-dark">Kin</span><span class="sentry-gradient">Sentry</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="/why-kinsentry" class="why-link">Why KinSentry</a>
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="/tutorials">Tutorials</a>
+    <a href="#coming-soon" class="roadmap-link">Roadmap</a>
+    <a href="/signup?mode=login" class="nav-login" id="nav-login">Log In</a>
+    <a href="#" class="nav-cta" id="nav-cta">Add to Chrome — Free</a>
+  </div>
+  <button class="nav-hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="/why-kinsentry" onclick="closeMobileNav()" class="why-link">Why KinSentry</a>
+  <a href="#features" onclick="closeMobileNav()">Features</a>
+  <a href="#how" onclick="closeMobileNav()">How It Works</a>
+  <a href="#pricing" onclick="closeMobileNav()">Pricing</a>
+  <a href="/tutorials" onclick="closeMobileNav()">Tutorials</a>
+  <a href="#coming-soon" onclick="closeMobileNav()" class="roadmap-link">Roadmap</a>
+  <a href="/signup?mode=login" onclick="closeMobileNav()">Log In / Sign Up</a>
+  <a href="#" class="nav-cta" onclick="closeMobileNav()">Add to Chrome — Free</a>
+</div>
+
+<!-- ── HERO ────────────────────────── -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="dot"></span>
+    Chrome &amp; Edge Extension — Now Available
+  </div>
+
+  <div class="hero-logo">
+    <img src="images/logo-hero.png" alt="KinSentry" class="hero-logo-img">
+  </div>
+
+  <h1>Protect your loved ones from <span class="gradient-text">tech support &amp; other online scams</span></h1>
+
+  <div class="tagline">Prevents scams before they cost you.</div>
+
+  <p>KinSentry blocks remote access scams in real-time, warns with voice alerts, and notifies family members instantly. Peace of mind for the people you care about most.</p>
+
+  <div class="hero-actions">
+    <a href="#pricing" class="btn-primary btn-add-chrome">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Get KinSentry
+    </a>
+    <a href="#the-problem" class="btn-secondary">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+      Why You Need This
+    </a>
+  </div>
+</section>
+
+<!-- ── THE PROBLEM — WHY YOU NEED KINSENTRY ── -->
+<section id="the-problem">
+  <div class="container">
+    <!-- ── SCAM STATS CAROUSEL ──────── -->
+    <div class="carousel-section">
+      <div class="carousel-label">The Scam Crisis — By The Numbers</div>
+      <div class="carousel-sublabel">Hover to pause. Real data. Real urgency.</div>
+      <div class="carousel-track-wrapper">
+        <div class="carousel-track">
+          <!-- Set 1 -->
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-1.jpg" alt="Scam statistic illustration" loading="lazy" width="680" height="360">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number">$7.7<span class="teal">B</span></div>
+              <div class="stat-title">Lost by Americans 60+ to fraud in 2025</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-2.jpg" alt="Scam statistic illustration" loading="lazy" width="680" height="360">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number">$1.04<span class="teal">B</span></div>
+              <div class="stat-title">Lost to tech- &amp; customer-support scams (age 60+)</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-3.jpg" alt="Scam statistic illustration" loading="lazy" width="680" height="360">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number"><span class="teal">5×</span></div>
+              <div class="stat-title">More likely to lose money to tech-support scams than younger adults</div>
+              <div class="stat-source">Source: U.S. Federal Trade Commission</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-4.jpg" alt="Scam statistic illustration" loading="lazy" width="680" height="360">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number">$38,<span class="teal">000+</span></div>
+              <div class="stat-title">Average loss per older fraud victim</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-5.jpg" alt="Scam statistic illustration" loading="lazy" width="680" height="360">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number"><span class="teal">201K+</span></div>
+              <div class="stat-title">Fraud complaints filed by older adults in 2025</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-6.jpg" alt="Scam statistic illustration" loading="lazy" width="680" height="360">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number"><span class="teal">+59%</span></div>
+              <div class="stat-title">Rise in senior fraud losses vs. the year before</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-7.jpg" alt="Scam statistic illustration" loading="lazy" width="680" height="360">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number"><span class="teal">12,400</span></div>
+              <div class="stat-title">Older adults who lost $100,000+ to a single scam in 2025</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-8.jpg" alt="Scam statistic illustration" loading="lazy" width="680" height="360">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number">$3.52<span class="teal">B</span></div>
+              <div class="stat-title">Lost by seniors to investment &amp; crypto scams (top category)</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <!-- Set 2 (duplicate for seamless loop) -->
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-1.jpg" alt="" loading="lazy" width="680" height="360" aria-hidden="true">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number">$7.7<span class="teal">B</span></div>
+              <div class="stat-title">Lost by Americans 60+ to fraud in 2025</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-2.jpg" alt="" loading="lazy" width="680" height="360" aria-hidden="true">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number">$1.04<span class="teal">B</span></div>
+              <div class="stat-title">Lost to tech- &amp; customer-support scams (age 60+)</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-3.jpg" alt="" loading="lazy" width="680" height="360" aria-hidden="true">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number"><span class="teal">5×</span></div>
+              <div class="stat-title">More likely to lose money to tech-support scams than younger adults</div>
+              <div class="stat-source">Source: U.S. Federal Trade Commission</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-4.jpg" alt="" loading="lazy" width="680" height="360" aria-hidden="true">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number">$38,<span class="teal">000+</span></div>
+              <div class="stat-title">Average loss per older fraud victim</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-5.jpg" alt="" loading="lazy" width="680" height="360" aria-hidden="true">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number"><span class="teal">201K+</span></div>
+              <div class="stat-title">Fraud complaints filed by older adults in 2025</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-6.jpg" alt="" loading="lazy" width="680" height="360" aria-hidden="true">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number"><span class="teal">+59%</span></div>
+              <div class="stat-title">Rise in senior fraud losses vs. the year before</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-7.jpg" alt="" loading="lazy" width="680" height="360" aria-hidden="true">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number"><span class="teal">12,400</span></div>
+              <div class="stat-title">Older adults who lost $100,000+ to a single scam in 2025</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-img">
+              <img src="images/scam-stat-8.jpg" alt="" loading="lazy" width="680" height="360" aria-hidden="true">
+            </div>
+            <div class="stat-card-body">
+              <div class="stat-number">$3.52<span class="teal">B</span></div>
+              <div class="stat-title">Lost by seniors to investment &amp; crypto scams (top category)</div>
+              <div class="stat-source">Source: FBI IC3 Elder Fraud Report, 2025</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW KINSENTRY SAVES YOU MONEY ── -->
+<section id="saves">
+  <div class="container saves-section">
+    <div class="saves-header reveal">
+      <div class="section-label">Your Money, Protected</div>
+      <h2 class="section-title">How KinSentry saves you money</h2>
+      <p class="section-subtitle">Two layers of defense. Two ways scammers lose. Every time, your wallet stays safe.</p>
+    </div>
+
+    <!-- Scenario 1: Scam page/popup blocked before any contact -->
+    <div class="scenario scenario-1 reveal">
+      <div class="scenario-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Layer 1 — Early Interception
+      </div>
+      <h3>Scam blocked before you even talk to a scammer</h3>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-icon neutral">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+          </div>
+          <div class="flow-step-label">User browses</div>
+          <div class="flow-step-desc">Visits a website normally</div>
+        </div>
+        <div class="flow-arrow">
+          <svg viewBox="0 0 28 20" aria-hidden="true"><line x1="2" y1="10" x2="22" y2="10" stroke="currentColor" stroke-width="2"/><polyline points="18,5 24,10 18,15" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="flow-step-label">Scam popup appears</div>
+          <div class="flow-step-desc">Fake "virus alert" with scam number</div>
+        </div>
+        <div class="flow-arrow blocked">
+          <svg viewBox="0 0 28 20" aria-hidden="true"><line x1="2" y1="10" x2="22" y2="10" stroke="currentColor" stroke-width="2"/><polyline points="18,5 24,10 18,15" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon shield">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
+          <div class="flow-step-label">KinSentry blocks it</div>
+          <div class="flow-step-desc">Scam page killed instantly</div>
+        </div>
+        <div class="flow-arrow blocked">
+          <svg viewBox="0 0 28 20" aria-hidden="true"><line x1="2" y1="10" x2="22" y2="10" stroke="currentColor" stroke-width="2"/><polyline points="18,5 24,10 18,15" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div class="flow-step-label">Scam over</div>
+          <div class="flow-step-desc">User never sees the scam number</div>
+        </div>
+        <div class="flow-arrow blocked">
+          <svg viewBox="0 0 28 20" aria-hidden="true"><line x1="2" y1="10" x2="22" y2="10" stroke="currentColor" stroke-width="2"/><polyline points="18,5 24,10 18,15" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="flow-step-label">Money saved</div>
+          <div class="flow-step-desc">Protected before falling for it</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scenario 2: User already called scammer -->
+    <div class="scenario scenario-2 reveal">
+      <div class="scenario-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Layer 2 — Last Line of Defense
+      </div>
+      <h3>Even if they already called the scammer</h3>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-icon danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.82A16 16 0 0 0 15.18 16.1l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div class="flow-step-label">User calls scammer</div>
+          <div class="flow-step-desc">Tricked by a scam number</div>
+        </div>
+        <div class="flow-arrow">
+          <svg viewBox="0 0 28 20" aria-hidden="true"><line x1="2" y1="10" x2="22" y2="10" stroke="currentColor" stroke-width="2"/><polyline points="18,5 24,10 18,15" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          </div>
+          <div class="flow-step-label">Told to visit remote site</div>
+          <div class="flow-step-desc">AnyDesk, TeamViewer, etc.</div>
+        </div>
+        <div class="flow-arrow blocked">
+          <svg viewBox="0 0 28 20" aria-hidden="true"><line x1="2" y1="10" x2="22" y2="10" stroke="currentColor" stroke-width="2"/><polyline points="18,5 24,10 18,15" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon shield">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </div>
+          <div class="flow-step-label">KinSentry blocks + voice alert</div>
+          <div class="flow-step-desc">Loud warning plays instantly</div>
+        </div>
+        <div class="flow-arrow blocked">
+          <svg viewBox="0 0 28 20" aria-hidden="true"><line x1="2" y1="10" x2="22" y2="10" stroke="currentColor" stroke-width="2"/><polyline points="18,5 24,10 18,15" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon family">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div class="flow-step-label">Family notified</div>
+          <div class="flow-step-desc">SMS, email &amp; WhatsApp alert</div>
+        </div>
+        <div class="flow-arrow blocked">
+          <svg viewBox="0 0 28 20" aria-hidden="true"><line x1="2" y1="10" x2="22" y2="10" stroke="currentColor" stroke-width="2"/><polyline points="18,5 24,10 18,15" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div class="flow-step">
+          <div class="flow-icon success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="flow-step-label">Money saved</div>
+          <div class="flow-step-desc">No remote access = no scam</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary equation -->
+    <div class="saves-summary reveal">
+      <div class="saves-equation">
+        <div class="eq-block">No Remote Access</div>
+        <div class="eq-sign">=</div>
+        <div class="eq-block">No Scam</div>
+        <div class="eq-sign">=</div>
+        <div class="eq-block result money-saved-block" id="moneySavedBlock">
+          <span class="money-bag">💰</span>
+          <span class="money-text"> Money Saved</span>
+          <div class="bills-container" id="billsContainer"></div>
+        </div>
+      </div>
+      <p>Every tech support scam needs remote access to steal your money. KinSentry makes that impossible — whether the scam is caught at the popup stage or at the remote access stage, scammers can never get in.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ────────────────────── -->
+<section id="features">
+  <div class="container features-section">
+    <div class="features-header reveal">
+      <div class="section-label">Features</div>
+      <h2 class="section-title">Everything to keep them safe</h2>
+      <p class="section-subtitle">Built specifically to protect elderly users from the growing threat of remote access tech support scams.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><line x1="4" y1="5" x2="20" y2="15"/></svg>
+        </div>
+        <h3>Remote Access Site Blocking</h3>
+        <p>Automatically blocks 70+ remote desktop software sites including AnyDesk, TeamViewer, UltraViewer, and more. Updated regularly.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M12 3v8M8.5 8.5 12 12l3.5-3.5"/></svg>
+        </div>
+        <h3>Remote &amp; Malicious Software Download Blocker</h3>
+        <p>Intercepts downloads of remote-access tools and known malicious software before they reach the device — stopping scammers from installing control software in the first place.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </div>
+        <h3>Voice Warning Alerts</h3>
+        <p>A clear, spoken warning plays instantly when a scam site is detected. Impossible to miss, even for users unfamiliar with pop-ups.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="12"/><line x1="11" y1="15" x2="11.01" y2="15"/></svg>
+        </div>
+        <h3>ScamAd Detector</h3>
+        <p>Automatically detects fake ads on Google, Bing, Yahoo and DuckDuckGo that impersonate trusted brands like Norton, McAfee and Microsoft — and warns the user before they click.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        </div>
+        <h3>Scam Page &amp; Popup Blocking</h3>
+        <p>Detects and blocks fake tech support pages, deceptive pop-ups, and fraudulent "virus detected" alerts before they can trick your loved ones into calling scam numbers.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>
+        </div>
+        <h3>Phishing Email Detection</h3>
+        <p>Scans incoming emails for phishing links, spoofed senders, and fraudulent "account suspended" or "payment failed" scams — flagging dangerous messages before they're opened.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3>Family Alert System</h3>
+        <p>Instantly notifies family members via email when a scam attempt is blocked. Stay informed from anywhere.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </div>
+        <h3>Full-Screen Overlay</h3>
+        <p>Unmissable visual alert covers the entire screen with clear instructions. CSS-isolated so no website can interfere with it.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>Tamper-Resistant</h3>
+        <p>Page refresh bypass protection ensures the warning re-appears even if the scammer instructs the user to reload the page.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h3>Activity Dashboard</h3>
+        <p>Track blocked attempts, view history, and monitor protection status across all family devices from one central dashboard.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <h3>Real-Time Scam Number Alerts</h3>
+        <p>Get instant push notifications and email alerts when new scam phone numbers are identified. Stay ahead of emerging threats with our continuously updated scam database.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ────────────────── -->
+<section id="how">
+  <div class="container how-section">
+    <div class="how-header reveal">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">Set up in 60 seconds</h2>
+      <p class="section-subtitle">Install KinSentry on your loved one's browser and protect them from day one.</p>
+    </div>
+    <div class="how-steps">
+      <div class="how-step reveal">
+        <div class="step-num">1</div>
+        <h3>Install the Extension</h3>
+        <p>Add KinSentry from the Chrome Web Store or Microsoft Edge Add-ons. Takes under 30 seconds — no configuration needed for basic protection.</p>
+      </div>
+      <div class="how-step reveal">
+        <div class="step-num">2</div>
+        <h3>Add Family Contacts</h3>
+        <p>Enter email addresses or phone numbers for family members who should be alerted when a scam is blocked. They'll get instant notifications.</p>
+      </div>
+      <div class="how-step reveal">
+        <div class="step-num">3</div>
+        <h3>Protection is Live</h3>
+        <p>KinSentry works silently in the background. When a scam site is detected, it triggers full-screen warnings, voice alerts, and family notifications.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PRICING ─────────────────────── -->
+<section id="pricing">
+  <div class="container pricing-section">
+    <div class="pricing-header reveal">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">Simple, honest pricing</h2>
+      <p class="section-subtitle">Voice alerts, scam-number warnings, phishing detection, and multi-device coverage — here's what each plan includes.</p>
+      <div class="free-now-banner">🎉 Pricing coming soon — enjoy every feature free for now.</div>
+
+      <!-- Billing toggle — hidden until paid plans launch -->
+      <div class="billing-toggle" id="billingToggle" hidden>
+        <button class="toggle-btn active" id="toggleAnnual" onclick="setBilling('annual')">
+          Annually <span class="save-badge">Save 28%</span>
+        </button>
+        <button class="toggle-btn" id="toggleMonthly" onclick="setBilling('monthly')">
+          Monthly
+        </button>
+      </div>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card reveal">
+        <div class="plan-name">Free</div>
+        <div class="price">$0<span>/mo</span></div>
+        <div class="plan-desc">Always-free protection for one device</div>
+        <ul>
+          <li>Blocks 70+ known remote sites</li>
+          <li>Full-screen scam warnings</li>
+          <li>Fake/Scam Ads Detector</li>
+          <li>1 device</li>
+          <li>Community scam updates</li>
+        </ul>
+        <a href="/signup" data-plan="free" class="pricing-btn outline">Get Started Free</a>
+      </div>
+      <div class="pricing-card featured preview reveal">
+        <div class="pricing-popular">Most Popular</div>
+        <div class="plan-name">Guardian</div>
+        <div class="price" id="guardianPrice"><span class="price-soon">Coming Soon</span>$4.99<span>/mo</span></div>
+        <div class="plan-desc" id="guardianBilling">Billed annually at $59.88/yr</div>
+        <ul>
+          <li><span class="plan-inherits">Everything in Free</span></li>
+          <li>Voice scam alerts</li>
+          <li>Dangerous scam-number warnings</li>
+          <li>Scam-page &amp; popup blocking</li>
+          <li>Phishing Email Detector</li>
+          <li>Live scam-news feed</li>
+          <li>Family alerts via email <span class="soon-badge">SMS &amp; WhatsApp soon</span></li>
+          <li>30-day block history</li>
+          <li>1 device</li>
+        </ul>
+        <a href="/signup" data-plan="guardian" class="pricing-btn filled">Enjoy free for 30 days</a>
+      </div>
+      <div class="pricing-card preview reveal">
+        <div class="plan-name">Family</div>
+        <div class="price" id="familyPrice"><span class="price-soon">Coming Soon</span>$9.99<span>/mo</span></div>
+        <div class="plan-desc" id="familyBilling">Billed annually at $119.88/yr</div>
+        <ul>
+          <li><span class="plan-inherits">Everything in Guardian</span></li>
+          <li>Up to 3 devices</li>
+          <li>Family dashboard to manage everyone</li>
+          <li>90-day block history</li>
+          <li>Priority support</li>
+        </ul>
+        <span class="pricing-btn soon" aria-disabled="true">Coming Soon</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TRUST ───────────────────────── -->
+<section id="trust">
+  <div class="container trust-section">
+    <div class="reveal">
+      <div class="section-label">Trusted by Families</div>
+      <h2 class="section-title">Peace of mind, delivered</h2>
+      <p class="section-subtitle" style="margin:0 auto">Real stories from families protected by KinSentry.</p>
+    </div>
+    <div class="trust-cards">
+      <div class="trust-card reveal">
+        <p class="quote">"My mother almost fell for a Microsoft scam call. After I installed KinSentry, it blocked the remote access site before she could do anything. I got an SMS alert in seconds."</p>
+        <p class="author">— Sarah M., Daughter</p>
+      </div>
+      <div class="trust-card reveal">
+        <p class="quote">"I manage IT for a senior living community. KinSentry was the easiest solution to deploy — no training needed. The voice warnings are perfect for our residents."</p>
+        <p class="author">— James K., IT Administrator</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ─────────────────────────── -->
+<section class="cta-section">
+  <div class="container reveal">
+    <div class="section-label">Get Started</div>
+    <h2 class="section-title">Prevents scams<br><span class="gradient-text">before they cost you.</span></h2>
+    <p class="section-subtitle" style="margin:0 auto 36px">Install KinSentry in under a minute and give your family the protection they deserve. Start free — no credit card required.</p>
+    <a href="#" class="btn-primary" style="font-size:17px; padding: 18px 44px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      Add to Chrome — It's Free
+    </a>
+  </div>
+</section>
+
+<!-- ── COMING SOON ─────────────────── -->
+<section id="coming-soon">
+  <div class="coming-soon-wrap reveal">
+
+    <!-- Header -->
+    <div class="cs-header">
+      <div class="cs-badge">
+        <span class="cs-dot"></span>
+        Coming Soon
+      </div>
+      <h2 class="section-title" style="margin-bottom:14px;">
+        KinSentry is expanding<br>
+        <span class="gradient-text">beyond the browser</span>
+      </h2>
+      <p class="section-subtitle" style="margin: 0 auto; max-width:540px;">
+        Native apps for mobile and desktop — bringing full-spectrum scam protection everywhere your loved ones go.
+      </p>
+    </div>
+
+    <!-- Platform Cards -->
+    <div class="cs-grid">
+
+      <!-- Mobile App -->
+      <div class="cs-card cs-mobile reveal">
+        <div class="cs-card-glow cs-glow-mobile"></div>
+
+        <div class="cs-platform-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+            <line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+        </div>
+
+        <div class="cs-platform-label">Mobile App</div>
+        <h3 class="cs-card-title">iOS &amp; Android</h3>
+        <p class="cs-card-desc">Protection in your pocket — real-time detection right where scammers strike.</p>
+
+        <ul class="cs-features-list">
+          <li class="cs-feature-item">
+            <div class="cs-feature-icon cs-fi-phone">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.82A16 16 0 0 0 15.18 16.1l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="cs-feature-name">Scam Call Detection</div>
+              <div class="cs-feature-desc">Real-time AI analysis flags suspicious callers before you answer</div>
+            </div>
+          </li>
+          <li class="cs-feature-item">
+            <div class="cs-feature-icon cs-fi-app">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <path d="M8 21h8M12 17v4"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            <div>
+              <div class="cs-feature-name">Remote App Detection</div>
+              <div class="cs-feature-desc">Identifies and alerts when remote-access apps are installed or launched</div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="cs-store-badges">
+          <div class="cs-store-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            App Store
+          </div>
+          <div class="cs-store-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m3.18 23.76 11.05-11.05-2.82-2.82L3.18 23.76zM.41 1.02C.16 1.28 0 1.69 0 2.22v19.56c0 .53.16.94.41 1.2L1.54 21.8l11.07-11.07L1.54 1.67.41 1.02zm20.89 9.9L18.1 9.18l-3.07 3.07 3.07 3.07 3.22-1.74c.92-.5.92-1.14 0-1.66zM4.23 0 15.28 11.05l-2.82 2.82L4.23 0z"/></svg>
+            Google Play
+          </div>
+        </div>
+      </div>
+
+      <!-- Divider / VS -->
+      <div class="cs-divider">
+        <div class="cs-divider-line"></div>
+        <div class="cs-divider-badge">+</div>
+        <div class="cs-divider-line"></div>
+      </div>
+
+      <!-- Desktop App -->
+      <div class="cs-card cs-desktop reveal">
+        <div class="cs-card-glow cs-glow-desktop"></div>
+
+        <div class="cs-platform-icon cs-pi-desktop">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <path d="M8 21h8M12 17v4"/>
+          </svg>
+        </div>
+
+        <div class="cs-platform-label">Desktop App</div>
+        <h3 class="cs-card-title">Windows &amp; macOS</h3>
+        <p class="cs-card-desc">System-level protection that catches threats the browser alone can't reach.</p>
+
+        <ul class="cs-features-list">
+          <li class="cs-feature-item">
+            <div class="cs-feature-icon cs-fi-shield">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <polyline points="9 12 11 14 15 10"/>
+              </svg>
+            </div>
+            <div>
+              <div class="cs-feature-name">Detect &amp; Block Remote Software</div>
+              <div class="cs-feature-desc">Monitors all running processes — instantly blocks AnyDesk, TeamViewer misuse and unknown remote tools</div>
+            </div>
+          </li>
+          <li class="cs-feature-item cs-coming-item">
+            <div class="cs-feature-icon cs-fi-alert">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </div>
+            <div>
+              <div class="cs-feature-name">Family Alert Notifications</div>
+              <div class="cs-feature-desc">Push instant alerts to caregivers the moment a threat is detected on-device</div>
+            </div>
+          </li>
+        </ul>
+
+        <div class="cs-os-badges">
+          <div class="cs-os-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+            Windows
+          </div>
+          <div class="cs-os-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18a8 8 0 1 1 0-16A8 8 0 0 1 12 20zm3.5-11.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"/></svg>
+            macOS
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /cs-grid -->
+
+    <!-- Notify CTA -->
+    <div class="cs-notify reveal">
+      <p class="cs-notify-label">Be first to know when we launch</p>
+      <div class="cs-notify-form">
+        <label for="cs-notify-email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Email address</label>
+        <input type="email" id="cs-notify-email" class="cs-notify-input" placeholder="Enter your email address" />
+        <button class="cs-notify-btn">
+          Notify Me
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <p class="cs-notify-sub">No spam. Unsubscribe any time.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── FOOTER ──────────────────────── -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo" style="margin-bottom:12px">
+        <img src="images/logo-nav.png" alt="" class="shield-img">
+        <span class="brand-name"><span class="kin-dark">Kin</span><span class="sentry-gradient">Sentry</span></span>
+      </a>
+      <p>Protecting families from tech support scams. Built with care in India, trusted worldwide.</p>
+      <div class="footer-social">
+        <!-- TODO: replace href="#" with live profile URLs -->
+        <a href="#" aria-label="KinSentry on Facebook" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+        </a>
+        <a href="#" aria-label="KinSentry on Instagram" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0Zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03Zm0 3.678a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324ZM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm7.846-10.405a1.441 1.441 0 0 1-2.88 0 1.44 1.44 0 0 1 2.88 0Z"/></svg>
+        </a>
+        <a href="#" aria-label="KinSentry on Reddit" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M24 11.779c0-1.459-1.192-2.645-2.657-2.645-.715 0-1.363.286-1.84.746-1.81-1.191-4.259-1.949-6.971-2.046l1.483-4.669 4.016.941-.006.058c0 1.193.975 2.163 2.174 2.163 1.198 0 2.172-.97 2.172-2.163s-.975-2.164-2.172-2.164c-.92 0-1.704.574-2.021 1.379l-4.329-1.015a.379.379 0 0 0-.44.26l-1.654 5.207c-2.759.076-5.245.83-7.075 2.033-.475-.446-1.111-.72-1.813-.72C1.192 9.134 0 10.32 0 11.779c0 .945.508 1.774 1.263 2.238a4.43 4.43 0 0 0-.062.72c0 3.638 4.386 6.597 9.783 6.597 5.395 0 9.782-2.959 9.782-6.597 0-.246-.021-.487-.06-.723.752-.465 1.256-1.293 1.256-2.235zM6.775 13.638c0-.947.771-1.719 1.718-1.719.947 0 1.719.772 1.719 1.719 0 .947-.772 1.718-1.719 1.718-.947 0-1.718-.771-1.718-1.718zm8.293 4.652c-.882.882-2.407 1.312-4.06 1.312-1.653 0-3.178-.43-4.06-1.312a.379.379 0 0 1 .535-.535c.674.674 1.955 1.006 3.525 1.006 1.57 0 2.851-.332 3.525-1.006a.379.379 0 0 1 .535.535zm-.328-2.934c-.947 0-1.719-.771-1.719-1.718 0-.947.772-1.719 1.719-1.719.947 0 1.718.772 1.718 1.719 0 .947-.771 1.718-1.718 1.718z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="footer-links">
+      <div>
+        <h4>Product</h4>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#how">How It Works</a>
+        <a href="https://chromewebstore.google.com" target="_blank" rel="noopener">Chrome Web Store</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="/about">About</a>
+        <a href="/blog">Blog</a>
+        <a href="/contact">Contact</a>
+        <a href="/support">Support</a>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <a href="/privacy" target="_blank">Privacy Policy</a>
+        <a href="/terms" target="_blank">Terms of Service</a>
+        <a href="/refund" target="_blank">Refund Policy</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 <span class="brand-name"><span class="kin-dark">Kin</span><span class="sentry-gradient">Sentry</span></span>. All rights reserved.</span>
+    <span>kinsentry.com</span>
+  </div>
+</footer>
+
+<script>
+// ── Extension detection & smart routing ──────────────────────────────────────
+// The extension exposes a known resource URL we can ping to detect installation
+// Published extension ID (bipgibopdjmcbggbhpalgpbgiaaloede). Loading a
+// web-accessible resource from it succeeds only if the extension is installed.
+const EXT_PING_URL = 'chrome-extension://bipgibopdjmcbggbhpalgpbgiaaloede/icons/icon-128.png';
+
+let extInstalled  = false;
+let extSignedIn   = false;
+let extUserName   = '';
+
+// Try to detect if extension is installed by loading a known resource
+async function detectExtension() {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload  = () => { extInstalled = true;  resolve(true);  };
+    img.onerror = () => { extInstalled = false; resolve(false); };
+    img.src = EXT_PING_URL + '?t=' + Date.now();
+    setTimeout(() => resolve(false), 800); // timeout
+  });
+}
+
+// Ask the extension if the user is signed in
+// Read login state from localStorage — written by the extension content script
+// (content.js runs on kinsentry.com and writes ks_user to localStorage)
+function getExtensionLoginState() {
+  try {
+    const raw = localStorage.getItem('ks_user');
+    if (!raw) return { signedIn: false, name: '' };
+    const data = JSON.parse(raw);
+    return {
+      signedIn: !!data.email,
+      name:     data.name || data.email || ''
+    };
+  } catch(e) {
+    return { signedIn: false, name: '' };
+  }
+}
+
+// Route: "Add to Chrome" or "Open Dashboard" depending on install state
+function getAddToChromeUrl() {
+  // Published Chrome Web Store listing (canonical chromewebstore.google.com host).
+  return 'https://chromewebstore.google.com/detail/bipgibopdjmcbggbhpalgpbgiaaloede';
+}
+
+function getExtensionUrl(page) {
+  const pages = {
+    dashboard: 'dashboard/dashboard.html',
+    signup:    'signup/signup.html',
+    login:     'signup/signup.html?mode=login',
+    newtab:    'newtab/newtab.html'
+  };
+  return `chrome-extension://bipgibopdjmcbggbhpalgpbgiaaloede/${pages[page] || pages.dashboard}`;
+}
+
+// Update all CTAs based on extension state
+async function updateCTAs() {
+  const installed = await detectExtension();
+
+  // Read login state from localStorage (written by content.js bridge)
+  const loginState = getExtensionLoginState();
+  const signedIn   = loginState.signedIn;
+  const userName   = loginState.name;
+  extSignedIn = signedIn;
+  extUserName = userName;
+
+  // CTA button logic:
+  // - Signed in + installed  → Open Dashboard
+  // - Signed in + NOT installed → "Add to Chrome" + install dialog on click
+  // - Not signed in → "Add to Chrome — Free"
+  document.querySelectorAll('.nav-cta, .btn-add-chrome').forEach(btn => {
+    if (signedIn && installed) {
+      btn.textContent = '🛡️ Open Dashboard';
+      btn.href        = getExtensionUrl('dashboard');
+      btn.target      = '_blank';
+      btn.classList.add('ext-installed');
+      btn.onclick     = null;
+    } else if (signedIn && !installed) {
+      btn.textContent = 'Add to Chrome — Free';
+      btn.href        = '#';
+      btn.target      = '';
+      btn.classList.remove('ext-installed');
+      btn.onclick = (e) => {
+        e.preventDefault();
+        showInstallPrompt();
+      };
+    } else {
+      btn.textContent = 'Add to Chrome — Free';
+      btn.href        = getAddToChromeUrl();
+      btn.target      = '_blank';
+      btn.classList.remove('ext-installed');
+      btn.onclick     = null;
+    }
+  });
+
+  // "Log In" button:
+  // Signed in → Hi [Name] → /account.html (same tab)
+  // Not signed in → /signup.html (hosted, works without extension)
+  document.querySelectorAll('.nav-login').forEach(btn => {
+    if (signedIn && userName) {
+      const firstName = userName.split(' ')[0];
+      btn.textContent      = `Hi, ${firstName}`;
+      btn.href             = '/account.html';
+      btn.target           = '';
+      btn.title            = 'Account settings';
+      btn.style.fontWeight = '600';
+      btn.onclick          = null;
+    } else {
+      btn.textContent      = 'Log In';
+      btn.href             = '/signup.html?mode=login';
+      btn.target           = '';
+      btn.title            = '';
+      btn.style.fontWeight = '';
+      btn.onclick          = null;
+    }
+  });
+
+  // Pricing buttons — route by plan.
+  // Free keeps the install-first acquisition path. Guardian & Family go to the
+  // hosted signup so plan/trial intent isn't lost — and Family MUST stay on the
+  // web (admins manage their household there and must never activate the
+  // extension as a personal account).
+  document.querySelectorAll('.pricing-btn').forEach(btn => {
+    const plan = btn.dataset.plan;
+    if (!plan) return; // skip inert buttons (e.g. Family "Coming Soon")
+    if (plan === 'family') {
+      btn.href   = '/signup.html';
+      btn.target = '';
+    } else if (plan === 'guardian') {
+      btn.href   = installed ? getExtensionUrl('signup') : '/signup.html';
+      btn.target = installed ? '_blank' : '';
+    } else {
+      btn.href   = installed ? getExtensionUrl('signup') : getAddToChromeUrl();
+      btn.target = '_blank';
+    }
+  });
+
+  // Hero CTA. These buttons carry an icon + label, so for the store / install
+  // states we set only href/onclick and keep the existing innerHTML — unlike
+  // the nav buttons, which are text-only and can be relabelled wholesale.
+  document.querySelectorAll('.hero-cta .btn-primary, .cta-section .btn-primary').forEach(btn => {
+    if (installed && signedIn) {
+      btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="margin-right:8px"><path d="M9 1L2 4.5V9C2 12.8 5.1 16.4 9 17C12.9 16.4 16 12.8 16 9V4.5L9 1Z" fill="white" opacity="0.9"/><path d="M6 9L8 11L12 7" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>Open Dashboard`;
+      btn.href    = getExtensionUrl('dashboard');
+      btn.target  = '_blank';
+      btn.onclick = null;
+    } else if (signedIn && !installed) {
+      btn.href    = '#';
+      btn.target  = '';
+      btn.onclick = (e) => { e.preventDefault(); showInstallPrompt(); };
+    } else {
+      btn.href    = getAddToChromeUrl();
+      btn.target  = '_blank';
+      btn.onclick = null;
+    }
+  });
+
+  // Fix 1: Only show "installed" banner if signed in
+  if (installed && signedIn) {
+    showInstalledBanner();
+  }
+}
+
+// Show a subtle banner at the top if extension is already installed
+function showInstalledBanner() {
+  const existing = document.getElementById('ext-banner');
+  if (existing) return;
+  const banner = document.createElement('div');
+  banner.id = 'ext-banner';
+  banner.style.cssText = `
+    position: fixed; top: 72px; left: 0; right: 0; z-index: 99;
+    background: linear-gradient(90deg, #1565C0, #00C2A8);
+    color: white; text-align: center; padding: 10px 16px;
+    font-size: 13px; font-weight: 500; font-family: 'Plus Jakarta Sans', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+  `;
+  banner.innerHTML = `
+    🛡️ KinSentry is installed and protecting you!
+    <a href="${getExtensionUrl('dashboard')}" target="_blank"
+       style="color:white;font-weight:700;text-decoration:underline;">Open Dashboard →</a>
+    <button onclick="this.parentElement.remove()"
+            style="background:none;border:none;color:white;cursor:pointer;font-size:16px;line-height:1;">×</button>
+  `;
+  document.body.insertBefore(banner, document.body.firstChild);
+}
+
+// Show prompt if user clicks Login but extension isn't installed
+function showInstallPrompt() {
+  const existing = document.getElementById('install-prompt-modal');
+  if (existing) { existing.remove(); return; }
+  const modal = document.createElement('div');
+  modal.id = 'install-prompt-modal';
+  modal.style.cssText = `
+    position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.6);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  `;
+  modal.innerHTML = `
+    <div style="background:#fff;border-radius:20px;padding:36px 32px;max-width:420px;width:100%;text-align:center;font-family:'Plus Jakarta Sans',sans-serif;">
+      <img src="images/logo-nav.png" style="width:52px;margin:0 auto 16px;">
+      <h3 style="font-size:20px;font-weight:700;color:#0D1B3E;margin-bottom:8px;">Extension not installed</h3>
+      <p style="font-size:13px;color:#5A6478;margin-bottom:24px;line-height:1.6;">
+        You're signed in but KinSentry isn't installed on this browser.<br>
+        Add it to Chrome or Edge to start protecting your loved ones.
+      </p>
+      <a href="${getAddToChromeUrl()}" target="_blank"
+        style="display:block;background:#1565C0;color:white;padding:13px;border-radius:10px;font-weight:600;font-size:14px;text-decoration:none;margin-bottom:12px;">
+        Add to Chrome — Free
+      </a>
+      <button onclick="document.getElementById('install-prompt-modal').remove()"
+        style="background:none;border:none;font-size:13px;color:#9BA3B4;cursor:pointer;font-family:inherit;">
+        Close
+      </button>
+    </div>
+  `;
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+  document.body.appendChild(modal);
+}
+
+function showExtensionPrompt(intent) {
+  const modal = document.createElement('div');
+  modal.style.cssText = `
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(6,21,37,0.85); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  `;
+  modal.innerHTML = `
+    <div style="background:#0D1B3E;border:1px solid rgba(30,111,217,0.3);border-radius:20px;
+                padding:40px;max-width:420px;width:90%;text-align:center;position:relative;">
+      <button onclick="this.closest('[style*=fixed]').remove()"
+              style="position:absolute;top:16px;right:20px;background:none;border:none;
+                     color:#7B93B5;font-size:20px;cursor:pointer;">×</button>
+      <div style="font-size:48px;margin-bottom:16px;">🛡️</div>
+      <h3 style="color:white;font-size:20px;margin-bottom:8px;">Install KinSentry first</h3>
+      <p style="color:#7B93B5;font-size:14px;margin-bottom:24px;line-height:1.6;">
+        KinSentry works as a Chrome extension. Install it free, then sign in directly from the extension.
+      </p>
+      <a href="${getAddToChromeUrl()}" target="_blank"
+         style="display:block;background:linear-gradient(135deg,#1E6FD9,#1565C0);
+                color:white;padding:14px 24px;border-radius:12px;text-decoration:none;
+                font-weight:600;font-size:15px;margin-bottom:12px;">
+        Add to Chrome — Free
+      </a>
+      <p style="color:#7B93B5;font-size:12px;">Free to install · No credit card needed</p>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+}
+
+// ── Scroll reveal ─────────────────────────────────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── Mobile nav ────────────────────────────────────────────────────────────────
+const hamburger = document.getElementById('hamburger');
+const mobileNav = document.getElementById('mobileNav');
+
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('active');
+  mobileNav.classList.toggle('open');
+  const open = mobileNav.classList.contains('open');
+  hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+
+function closeMobileNav() {
+  hamburger.classList.remove('active');
+  mobileNav.classList.remove('open');
+  hamburger.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+
+// ── Billing toggle ────────────────────────────────────────────────────────────
+function setBilling(type) {
+  const annual   = document.getElementById('toggleAnnual');
+  const monthly  = document.getElementById('toggleMonthly');
+  const gPrice   = document.getElementById('guardianPrice');
+  const fPrice   = document.getElementById('familyPrice');
+  const gBill    = document.getElementById('guardianBilling');
+  const fBill    = document.getElementById('familyBilling');
+
+  if (!gPrice || !fPrice) return; // paid pricing hidden until launch
+
+  if (type === 'annual') {
+    annual.classList.add('active');
+    monthly.classList.remove('active');
+    gPrice.innerHTML = '$4.99<span>/mo</span>';
+    fPrice.innerHTML = '$9.99<span>/mo</span>';
+    gBill.textContent = 'Billed annually at $59.88/yr';
+    fBill.textContent = 'Billed annually at $119.88/yr';
+  } else {
+    monthly.classList.add('active');
+    annual.classList.remove('active');
+    gPrice.innerHTML = '$6.99<span>/mo</span>';
+    fPrice.innerHTML = '$11.99<span>/mo</span>';
+    gBill.textContent = 'Billed monthly';
+    fBill.textContent = 'Billed monthly';
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+updateCTAs();
+</script>
+
+
+<script>
+/* ── 3D MOUSE TILT FOR CARDS ── */
+(function() {
+  const TILT_STRENGTH = 8;   // max degrees of tilt
+  const LIFT = 20;            // px of Z lift on hover
+
+  function addTilt(selector) {
+    document.querySelectorAll(selector).forEach(card => {
+      card.classList.add('tilt-card');
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = (e.clientX - cx) / (rect.width / 2);
+        const dy = (e.clientY - cy) / (rect.height / 2);
+        const rotX = -dy * TILT_STRENGTH;
+        const rotY =  dx * TILT_STRENGTH;
+        card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(${LIFT}px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+
+  // Apply tilt to cards
+  addTilt('.feature-card');
+  addTilt('.trust-card');
+  addTilt('.pricing-card:not(.featured)');
+
+  /* ── FEATURED PRICING — stronger lift ── */
+  document.querySelectorAll('.pricing-card.featured').forEach(card => {
+    card.classList.add('tilt-card');
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = (e.clientX - cx) / (rect.width / 2);
+      const dy = (e.clientY - cy) / (rect.height / 2);
+      const rotX = -dy * 6;
+      const rotY =  dx * 6;
+      card.style.transform = `perspective(1000px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(40px) scale(1.03)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'translateZ(16px) scale(1.02)';
+    });
+  });
+
+  /* ── STAT CARDS — scale only, no tilt ── */
+  document.querySelectorAll('.stat-card').forEach(card => {
+    card.addEventListener('mouseenter', () => {
+      card.style.transform = 'scale(1.07) translateY(-6px)';
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+
+  /* ── SCENARIO CARDS TILT ── */
+  document.querySelectorAll('.scenario').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const dy = (e.clientY - rect.top - rect.height/2) / (rect.height/2);
+      const dx = (e.clientX - rect.left - rect.width/2) / (rect.width/2);
+      card.style.transform = `translateZ(14px) translateY(-4px) rotateX(${-dy*3}deg) rotateY(${dx*3}deg)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  });
+
+  /* ── HERO SUBTLE MOUSE PARALLAX ── */
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    document.addEventListener('mousemove', e => {
+      const cx = window.innerWidth  / 2;
+      const cy = window.innerHeight / 2;
+      const dx = (e.clientX - cx) / cx;
+      const dy = (e.clientY - cy) / cy;
+      const heroLogo = hero.querySelector('.hero-logo');
+      const heroH1   = hero.querySelector('h1');
+      const heroBadge = hero.querySelector('.hero-badge');
+      if (heroLogo)  heroLogo.style.transform  = `translateZ(${40 + dy*-8}px) translateY(${dy*-6}px) translateX(${dx*-4}px)`;
+      if (heroH1)    heroH1.style.transform    = `translateZ(${20 + dy*-4}px) translateX(${dx*-2}px)`;
+      if (heroBadge) heroBadge.style.transform = `translateZ(${30 + dy*-6}px) translateY(${dy*-4}px)`;
+    });
+  }
+
+
+  /* ── MONEY SAVED — bills on hover ── */
+  const moneySavedBlock = document.getElementById('moneySavedBlock');
+  const billsContainer  = document.getElementById('billsContainer');
+  const BILL_EMOJIS = ['💵','💴','💶','💷','💸'];
+  let billInterval = null;
+
+  function spawnBill() {
+    if (!billsContainer) return;
+    const bill = document.createElement('span');
+    bill.classList.add('bill');
+    bill.textContent = BILL_EMOJIS[Math.floor(Math.random() * BILL_EMOJIS.length)];
+
+    const startX = (Math.random() * 100) - 50;    // -50% to +50%
+    const rot    = (Math.random() * 60) - 30;
+    const rot2   = rot + (Math.random() * 30) - 15;
+    bill.style.setProperty('--tx',   `translateX(${startX}px)`);
+    bill.style.setProperty('--rot',  `${rot}deg`);
+    bill.style.setProperty('--rot2', `${rot2}deg`);
+    bill.style.left   = `${20 + Math.random() * 60}%`;
+    bill.style.bottom = '10px';
+    bill.style.animationDuration = `${0.8 + Math.random() * 0.6}s`;
+
+    billsContainer.appendChild(bill);
+    setTimeout(() => bill.remove(), 1500);
+  }
+
+  if (moneySavedBlock) {
+    moneySavedBlock.addEventListener('mouseenter', () => {
+      spawnBill();
+      billInterval = setInterval(spawnBill, 180);
+    });
+    moneySavedBlock.addEventListener('mouseleave', () => {
+      clearInterval(billInterval);
+    });
+  }
+
+  /* ── COMING SOON — NOTIFY BUTTON ── */
+  const notifyBtn   = document.querySelector('.cs-notify-btn');
+  const notifyInput = document.querySelector('.cs-notify-input');
+  if (notifyBtn && notifyInput) {
+    const originalBtnHTML = notifyBtn.innerHTML;
+
+    notifyBtn.addEventListener('click', async () => {
+      const email = notifyInput.value.trim();
+
+      // Client-side validation
+      if (!email || !email.includes('@') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        notifyInput.style.borderColor = 'rgba(255,80,80,0.6)';
+        notifyInput.focus();
+        setTimeout(() => { notifyInput.style.borderColor = ''; }, 1500);
+        return;
+      }
+
+      // Loading state
+      notifyBtn.disabled = true;
+      notifyBtn.innerHTML = 'Submitting…';
+
+      try {
+        const resp = await fetch('https://api.kinsentry.com/api/waitlist', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify({ email, source: 'coming_soon' })
+        });
+
+        if (!resp.ok) throw new Error('Request failed');
+
+        // Success
+        notifyBtn.innerHTML = "✓ You're on the list!";
+        notifyBtn.style.background = 'linear-gradient(135deg, #1a8c5a, #0ea87a)';
+        notifyBtn.style.boxShadow = '0 8px 28px rgba(14,168,122,0.4)';
+        notifyInput.value = '';
+        notifyInput.placeholder = "Thanks! We'll be in touch.";
+        notifyInput.disabled = true;
+        // btn stays disabled
+      } catch (err) {
+        // Network / server error — let them retry
+        notifyBtn.disabled = false;
+        notifyBtn.innerHTML = originalBtnHTML;
+        notifyInput.style.borderColor = 'rgba(255,80,80,0.6)';
+        notifyInput.value = email;
+        const sub = document.querySelector('.cs-notify-sub');
+        if (sub) {
+          const prev = sub.textContent;
+          sub.textContent = 'Something went wrong — please try again.';
+          sub.style.color = '#ff8080';
+          setTimeout(() => { sub.textContent = prev; sub.style.color = ''; notifyInput.style.borderColor = ''; }, 3000);
+        }
+      }
+    });
+  }
+
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    document.querySelectorAll('.bg-orb').forEach((orb, i) => {
+      const factor = (i + 1) * 0.08;
+      orb.style.transform = `translate(${i * 5}px, ${scrollY * factor * -1}px) scale(${1 + scrollY * 0.00005})`;
+    });
+  }, { passive: true });
+
+})();
+</script>
+<script src="js/kinsentry-tracking.js"></script>
+</body>
+</html>
