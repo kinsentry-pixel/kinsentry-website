@@ -542,12 +542,22 @@ async function afterAuth({ email, name, tier } = {}) {
     try {
       const installed = await detectExtension();
       if (installed && typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
+        // One-time ticket the extension swaps for a session of its own, so it
+        // can save the family alert email. Without it, it still signs in.
+        let ticket;
+        try {
+          const res = await fetch(`${API}/api/account/extension-handoff`, {
+            method: 'POST', credentials: 'include', signal: AbortSignal.timeout(4000)
+          });
+          if (res.ok) ({ ticket } = await res.json());
+        } catch (_) {}
         try {
           chrome.runtime.sendMessage(EXT_ID, {
             type:   'KINSENTRY_USER_SIGNED_IN',
             email:  email,
             name:   name || '',
             tier:   tier || 'free_trial',
+            ticket,
             source: window.KinSentryAttribution?.sourceLabel()
           }, () => { if (chrome.runtime.lastError) {} });
         } catch (_) {}

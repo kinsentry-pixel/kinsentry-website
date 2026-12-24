@@ -683,6 +683,23 @@
     });
   }
 
+  // Someone who signed in on the website may have an extension without a session
+  // of its own, which stops it saving the family alert email. Offer it a one-time
+  // ticket; the extension ignores it unless this same account needs one.
+  async function offerExtensionSession() {
+    if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) return;
+    try {
+      const res = await fetch(`${API}/api/account/extension-handoff`, {
+        method: 'POST', credentials: 'include'
+      });
+      if (!res.ok) return;
+      const { ticket } = await res.json();
+      chrome.runtime.sendMessage(EXT_ID, {
+        type: 'KINSENTRY_SESSION_TICKET', email: CURRENT_USER.email, ticket
+      }, () => { if (chrome.runtime.lastError) {} });
+    } catch (_) {}
+  }
+
   async function renderExtensionBanner() {
     const banner    = document.getElementById('ext-banner');
     const titleEl   = document.getElementById('ext-banner-title');
@@ -717,6 +734,7 @@
     const monitorTier = (tier === 'guardian');
 
     if (installed) {
+      offerExtensionSession();
       banner.classList.remove('install');
       banner.classList.add('active');
       titleEl.textContent = 'Your extension is active on this device.';
