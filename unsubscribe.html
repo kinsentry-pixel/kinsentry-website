@@ -43,7 +43,7 @@
     }
     .card-logo { width: 48px; height: 48px; object-fit: contain; display: block; margin: 0 auto 16px; }
     h1 { font-weight: 800; letter-spacing: -0.02em; font-size: 24px; line-height: 1.3; margin-bottom: 10px; }
-    .desc { font-size: 16px; color: var(--text-2); line-height: 1.6; margin-bottom: 24px; }
+    .desc { font-size: 16px; color: var(--text-2); line-height: 1.6; margin-bottom: 24px; overflow-wrap: anywhere; }
     label { display: block; text-align: left; font-size: 15px; font-weight: 500; color: var(--text-2); margin-bottom: 6px; }
     input {
       width: 100%; padding: 13px 14px; margin-bottom: 14px;
@@ -84,6 +84,7 @@
     <div aria-live="polite">
       <h1 id="title">Unsubscribe</h1>
       <p class="desc" id="desc"></p>
+      <p class="desc" id="hint" hidden></p>
     </div>
     <div class="error" id="error" role="alert" hidden></div>
 
@@ -122,9 +123,11 @@ const $ = id => document.getElementById(id);
 
 // Show one state of the card. `action` is the main button: { label, run }.
 let mainAction = null;
-function show({ title, desc, action = null, offerAll = false, askEmail = false }) {
+function show({ title, desc, hint = '', action = null, offerAll = false, askEmail = false }) {
   $('title').textContent = title;
   $('desc').textContent  = desc;
+  $('hint').textContent  = hint;
+  $('hint').hidden       = !hint;
   $('error').hidden      = true;
   mainAction             = action;
   $('btn-main').hidden   = !action;
@@ -214,7 +217,9 @@ $('email-form').addEventListener('submit', async e => {
   if (!await post('/request', { email })) return;
   show({
     title: 'Check your email',
-    desc:  `If ${email} has a KinSentry account, we have sent it an unsubscribe link. Check your spam folder too.`,
+    desc:  `If ${email} has a KinSentry account, we have sent it an email called “Your KinSentry unsubscribe link”.`,
+    // Gmail often files this email under Promotions, away from the main inbox.
+    hint:  'Can’t see it? Search your email for “KinSentry”. In Gmail, it may be under Promotions or Updates. Check your spam folder too.',
   });
 });
 
