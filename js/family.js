@@ -230,6 +230,10 @@
       smsEnabled:        SMS_LIVE && document.getElementById('toggle-sms').classList.contains('on'),
       digestEnabled:     document.getElementById('toggle-digest').classList.contains('on'),
     };
+    // Tells the server the switch was really flipped, so a page left open can't
+    // undo an unsubscribe made from an email.
+    const shown = ((HOUSEHOLD && HOUSEHOLD.alerts) || {}).digestEnabled !== false;
+    payload.digestChanged = payload.digestEnabled !== shown;
 
     btn.disabled = true;
     btn.textContent = 'Saving…';
@@ -250,6 +254,7 @@
 
       // Keep local state in sync with the server's normalized response
       if (HOUSEHOLD) HOUSEHOLD.alerts = data.alerts;
+      setSwitch('toggle-digest', data.alerts.digestEnabled !== false);
       toast('Alert settings saved', 'success');
     } catch (err) {
       showAlert(alertEl, 'error', 'Network error. Please try again.');
