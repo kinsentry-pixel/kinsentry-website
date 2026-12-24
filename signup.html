@@ -158,7 +158,7 @@
       gap: 8px; font-size: 11px; color: var(--text-2);
       margin-bottom: 16px; line-height: 1.5;
     }
-    #terms-row { margin-bottom: 8px; }
+    #newsletter-row { margin-bottom: 10px; }
     .terms-row input { width: auto; margin-top: 2px; }
     .terms-row a { color: var(--accent); text-decoration: none; }
 
@@ -264,6 +264,12 @@
         </div>
       </div>
 
+      <!-- Above both sign-up options, because it applies to either one -->
+      <div class="terms-row" id="newsletter-row">
+        <input type="checkbox" id="newsletter-check">
+        <label for="newsletter-check" style="margin:0;font-size:11px;">Subscribe to Newsletters &amp; Updates (optional)</label>
+      </div>
+
       <!-- Google -->
       <button class="btn-google" id="btn-google">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -304,11 +310,6 @@
         <label for="terms-check" style="margin:0;font-size:11px;">
           I agree to KinSentry's <a href="/terms" target="_blank">Terms of Service</a> and <a href="/privacy" target="_blank">Privacy Policy</a>
         </label>
-      </div>
-
-      <div class="terms-row" id="newsletter-row">
-        <input type="checkbox" id="newsletter-check">
-        <label for="newsletter-check" style="margin:0;font-size:11px;">Subscribe to Newsletters &amp; Updates (optional)</label>
       </div>
 
       <!-- Cloudflare Turnstile mounts here when TURNSTILE_SITE_KEY is set; hidden otherwise -->
