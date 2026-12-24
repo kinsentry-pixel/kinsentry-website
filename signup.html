@@ -158,6 +158,7 @@
       gap: 8px; font-size: 11px; color: var(--text-2);
       margin-bottom: 16px; line-height: 1.5;
     }
+    #terms-row { margin-bottom: 8px; }
     .terms-row input { width: auto; margin-top: 2px; }
     .terms-row a { color: var(--accent); text-decoration: none; }
 
@@ -305,6 +306,11 @@
         </label>
       </div>
 
+      <div class="terms-row" id="newsletter-row">
+        <input type="checkbox" id="newsletter-check">
+        <label for="newsletter-check" style="margin:0;font-size:11px;">Subscribe to Newsletters &amp; Updates (optional)</label>
+      </div>
+
       <!-- Cloudflare Turnstile mounts here when TURNSTILE_SITE_KEY is set; hidden otherwise -->
       <div id="turnstile-box" style="display:none;justify-content:center;margin-bottom:12px;"></div>
 
@@ -446,6 +452,7 @@ const elTrialBadge = document.getElementById('trial-badge');
 const elNameGroup  = document.getElementById('name-group');
 const elForgot     = document.getElementById('forgot-row');
 const elTerms      = document.getElementById('terms-row');
+const elNewsletter = document.getElementById('newsletter-row');
 const elSubmit     = document.getElementById('btn-submit');
 const elModeText   = document.getElementById('mode-text');
 const elModeBtn    = document.getElementById('btn-mode-switch');
@@ -461,6 +468,7 @@ function applyMode() {
     elNameGroup.style.display  = 'none';
     elForgot.style.display   = 'flex';
     elTerms.style.display    = 'none';
+    elNewsletter.style.display = 'none';
     elSubmit.textContent     = 'Sign in →';
     elModeText.textContent   = "Don't have an account?";
     elModeBtn.textContent    = ' Sign up free';
@@ -475,6 +483,7 @@ function applyMode() {
     elNameGroup.style.display  = 'block';
     elForgot.style.display   = 'none';
     elTerms.style.display    = 'flex';
+    elNewsletter.style.display = 'flex';
     elSubmit.textContent     = 'Start free protection →';
     elModeText.textContent   = 'Already have an account?';
     elModeBtn.textContent    = ' Sign in';
@@ -498,6 +507,11 @@ document.getElementById('toggle-password').addEventListener('click', () => {
   inp.type = inp.type === 'password' ? 'text' : 'password';
   btn.textContent = inp.type === 'password' ? 'Show' : 'Hide';
 });
+
+// Marketing consent: only counts when ticked on the signup form.
+function wantsNewsletter() {
+  return mode === 'signup' && document.getElementById('newsletter-check').checked;
+}
 
 function showMsg(text, type) {
   elMsg.textContent = text;
@@ -594,7 +608,7 @@ document.getElementById('btn-submit').addEventListener('click', async () => {
     const res  = await fetch(`${API}${endpoint}`, {
       method:      'POST',
       headers:     { 'Content-Type': 'application/json' },
-      body:        JSON.stringify(withTurnstile({ name, email, password: pass })),
+      body:        JSON.stringify(withTurnstile({ name, email, password: pass, newsletter: wantsNewsletter() })),
       signal:      controller.signal,
       credentials: 'include'   // accept Set-Cookie from api.kinsentry.com
     });
@@ -742,7 +756,7 @@ document.getElementById('btn-verify-back').addEventListener('click', () => {
 // directly — cookie set by callback means /account works immediately.
 document.getElementById('btn-google').addEventListener('click', () => {
   const redirectBack = encodeURIComponent(location.origin + '/account.html');
-  window.location.href = `${API}/api/auth/google-web?redirect=${redirectBack}&mode=${mode}`;
+  window.location.href = `${API}/api/auth/google-web?redirect=${redirectBack}&mode=${mode}${wantsNewsletter() ? '&newsletter=1' : ''}`;
 });
 
 // ── Forgot password ───────────────────────────────────────────────────────────
