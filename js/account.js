@@ -114,6 +114,9 @@
         body: JSON.stringify({ plan })
       });
       const quote = await res.json().catch(() => ({}));
+      // Guardian access without a paid subscription: there is nothing to
+      // prorate, so buy Family through the normal checkout.
+      if (quote.error === 'no_subscription') return startCheckout(plan);
       if (!res.ok) throw new Error(quote.error || 'upgrade_quote_unavailable');
       showFamilyUpgradeConfirmation(plan, quote);
     } catch (err) {
@@ -123,6 +126,8 @@
       msg.setAttribute('role', 'alert');
       msg.textContent = err.message === 'billing_interval_change_not_supported'
         ? 'Choose Family with the same monthly or annual billing interval as your current Guardian plan.'
+        : err.message === 'subscription_not_upgradeable'
+        ? 'This Guardian subscription can’t be upgraded right now, and you were not charged. If a recent payment failed, open your account and update your card first, or contact support.'
         : 'We could not calculate the prorated Family upgrade. No change was made and you were not charged. Please try again.';
       cta.appendChild(msg);
       const back = document.createElement('a');
@@ -168,7 +173,8 @@
     renewal.append(renewalLabel, renewalValue);
     const note = document.createElement('p');
     note.className = 'upgrade-quote-note';
-    note.textContent = 'The amount above is Stripe’s proration preview. Confirm only if you agree to the immediate charge and Family renewal shown.';
+    note.textContent = (quote.resumes_renewal
+      ? 'Your Guardian plan is set to cancel. Upgrading turns automatic renewal back on. ' : '') + 'The amount above is Stripe’s proration preview. Confirm only if you agree to the immediate charge and Family renewal shown.';
     const actions = document.createElement('div'); actions.className = 'upgrade-confirm-actions';
     const cancel = document.createElement('a'); cancel.className = 'btn'; cancel.href = '/#pricing'; cancel.textContent = 'Cancel';
     const confirm = document.createElement('button'); confirm.type = 'button'; confirm.className = 'btn primary';
@@ -208,7 +214,7 @@
       msg.className = 'alert error';
       msg.setAttribute('role', 'alert');
       const errors = {
-        subscription_exists: 'This account already has a subscription. Contact support if you need to change plans.',
+        subscription_exists: 'This account already has a subscription, so you were not charged again. Refresh this page to see it, or contact support if you need to change plans.',
         billing_interval_change_not_supported: 'Choose Family with the same monthly or annual billing interval as your current Guardian plan to keep your renewal date.',
         subscription_not_upgradeable: 'This Guardian subscription cannot be upgraded right now. Please contact support.',
         upgrade_pending: 'Your Family upgrade is awaiting payment confirmation. Please retry shortly or contact support.',
@@ -720,7 +726,8 @@
       titleEl.textContent = 'Manage your family\u2019s protection.';
       subEl.textContent   =
         'Add member devices, generate invite codes, and review activity ' +
-        'from your Family dashboard. No extension is needed on this device.';
+        'from your Family dashboard. To protect this computer too, sign out of the ' +
+        'KinSentry extension here and activate it with one of your invite codes.';
       actionsEl.innerHTML = '';
       const familyLink = document.createElement('a');
       familyLink.className   = 'btn primary';
